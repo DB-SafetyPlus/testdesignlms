@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Builder — Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon: #6B1B33;
+    --maroon-deep: #4A1224;
+    --maroon-tint: #F5E9EC;
+    --ink: #1F2430;
+    --ink-soft: #6B7280;
+    --border: #E4E1DA;
+    --bg: #FFFFFF;
+    --page-bg: #F6F5F2;
+    --danger: #B3392E;
+    --danger-tint: #F7E6E3;
+    --success: #3F7D4A;
+    --success-tint: #E7F1E8;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    background:var(--page-bg);
+    font-family:'Manrope', sans-serif;
+    color:var(--ink);
+    padding:48px 20px 80px;
+    display:flex;
+    justify-content:center;
+  }
+  .page{ width:100%; max-width:860px; }
+
+  .masthead{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:32px;
+  }
+  .masthead h1{
+    font-family:'Fraunces', serif;
+    font-size:24px;
+    font-weight:600;
+    margin:0;
+  }
+  .masthead .sub{ font-size:13px; color:var(--ink-soft); }
+
+  .level1{
+    display:inline-flex;
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:4px;
+    gap:4px;
+    margin-bottom:6px;
+  }
+  .level1 button{
+    border:none;
+    background:transparent;
+    padding:9px 22px;
+    font-family:inherit;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    border-radius:7px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .level1 button:hover{ color:var(--ink); }
+  .level1 button.active{
+    background:var(--maroon);
+    color:#fff;
+  }
+
+  .connector{
+    position:relative;
+    height:26px;
+    margin-left:26px;
+  }
+  .connector svg{ position:absolute; top:0; }
+
+  .step-label{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin:0 0 10px 26px;
+    letter-spacing:.02em;
+  }
+
+  .level2{
+    display:flex;
+    gap:10px;
+    margin-bottom:32px;
+  }
+  .level2 .card-tab{
+    flex:1;
+    max-width:220px;
+    border:1.5px solid var(--border);
+    background:var(--bg);
+    border-radius:10px;
+    padding:14px 16px;
+    cursor:pointer;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .level2 .card-tab:hover{ border-color:#CBB6BD; }
+  .level2 .card-tab.active{
+    border-color:var(--maroon);
+    box-shadow:0 0 0 1px var(--maroon) inset;
+  }
+  .level2 .card-tab .name{
+    font-size:14px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .level2 .card-tab .name .dotcheck{
+    width:16px; height:16px;
+    border-radius:50%;
+    border:1.5px solid var(--border);
+    flex:0 0 auto;
+    position:relative;
+  }
+  .level2 .card-tab.active .name .dotcheck{
+    border-color:var(--maroon);
+    background:var(--maroon);
+  }
+  .level2 .card-tab.active .name .dotcheck::after{
+    content:'';
+    position:absolute; inset:3.5px;
+    border-radius:50%;
+    background:#fff;
+  }
+  .level2 .card-tab .desc{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:4px;
+  }
+
+  .section-card{
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:20px 22px;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .section-card.hidden{ display:none; }
+
+  .card-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+  }
+  .card-heading{ display:flex; align-items:flex-start; gap:14px; }
+
+  .badge{
+    flex:0 0 auto;
+    width:34px; height:34px;
+    border-radius:50%;
+    background:var(--maroon);
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13.5px;
+    font-weight:700;
+  }
+
+  .heading-text h2{
+    font-family:'Fraunces', serif;
+    font-size:16.5px;
+    font-weight:600;
+    margin:2px 0 6px;
+  }
+  .meta-line{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-soft); }
+  .meta-line .dot{ width:3px; height:3px; border-radius:50%; background:var(--border); }
+  .meta-line .pass-chip{
+    background:var(--success-tint); color:var(--success);
+    padding:2px 9px; border-radius:20px; font-size:11px; font-weight:700;
+  }
+
+  .card-actions{ display:flex; align-items:center; gap:12px; flex:0 0 auto; }
+  .mark-box{ text-align:center; }
+  .mark-box .num{ font-size:19px; font-weight:700; color:var(--maroon); display:block; line-height:1; }
+  .mark-box .lbl{ font-size:10.5px; color:var(--ink-soft); }
+
+  .icon-btn{
+    width:32px; height:32px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .icon-btn:hover{ background:#F3F1EC; }
+  .icon-btn.danger:hover{ color:var(--danger); border-color:var(--danger); background:var(--danger-tint); }
+  .icon-btn.chevron svg{ transition:transform .2s ease; }
+  .icon-btn.chevron.open svg{ transform:rotate(180deg); }
+
+  .divider{ border:none; border-top:1px solid var(--border); margin:18px 0 18px; }
+
+  .fields{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:22px;
+    overflow:hidden;
+    max-height:1000px;
+    transition:max-height .25s ease, opacity .25s ease, margin .25s ease;
+  }
+  .fields.collapsed{ max-height:0; opacity:0; margin:0; }
+
+  .field label{ display:block; font-size:12px; font-weight:600; color:var(--ink-soft); margin-bottom:8px; }
+  .field label .req{ color:var(--maroon); margin-left:2px; }
+
+  .field select, .field input[type=text]{
+    width:100%;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:9px 10px;
+    font-family:inherit;
+    font-size:13px;
+    color:var(--ink);
+    background:#FDFCFA;
+  }
+  .field select:focus, .field input[type=text]:focus{
+    outline:none; border-color:var(--maroon); box-shadow:0 0 0 3px var(--maroon-tint);
+  }
+
+  .duration-row{ display:flex; align-items:center; gap:10px; }
+  .switch{ position:relative; width:38px; height:21px; flex:0 0 auto; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .switch .track{ position:absolute; inset:0; background:var(--border); border-radius:20px; cursor:pointer; transition:background .18s ease; }
+  .switch .track::after{
+    content:''; position:absolute; width:15px; height:15px; border-radius:50%;
+    background:#fff; top:3px; left:3px; transition:transform .18s ease; box-shadow:0 1px 2px rgba(0,0,0,.15);
+  }
+  .switch input:checked + .track{ background:var(--maroon); }
+  .switch input:checked + .track::after{ transform:translateX(17px); }
+
+  .time-fields{ display:flex; align-items:center; gap:6px; margin-top:10px; }
+  .time-fields input{ width:46px; text-align:center; }
+  .time-fields span{ color:var(--ink-soft); }
+  .time-fields.hidden{ display:none; }
+
+  @media (max-width:640px){
+    .fields{ grid-template-columns:1fr; }
+    .card-top{ flex-direction:column; }
+    .card-actions{ width:100%; justify-content:space-between; }
+    .level2{ flex-wrap:wrap; }
+    .level2 .card-tab{ max-width:none; flex:1 1 45%; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="masthead">
+    <h1>Content builder</h1>
+    <span class="sub">Section 01</span>
+  </div>
+
+  <div class="level1" id="level1">
+    <button class="active" data-key="elearning">E-Learning</button>
+    <button data-key="exam">Exam</button>
+  </div>
+
+  <div class="connector" aria-hidden="true">
+    <svg width="24" height="26" viewBox="0 0 24 26"><path d="M12 0 V16 M6 16 H18 M6 16 L10 12 M6 16 L10 20 M18 16 L14 12 M18 16 L14 20" stroke="#CBB6BD" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+  </div>
+  <p class="step-label" id="stepLabel">Choose a type for E-Learning</p>
+
+  <div class="level2" id="level2"></div>
+
+  <div class="section-card" id="sectionCard">
+    <div class="card-top">
+      <div class="card-heading">
+        <div class="badge">01</div>
+        <div class="heading-text">
+          <h2>Quiz — read before you start</h2>
+          <div class="meta-line">
+            <span>Online</span>
+            <span class="dot"></span>
+            <span class="pass-chip">Pass 70%</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <div class="mark-box">
+          <span class="num">100</span>
+          <span class="lbl">Mark</span>
+        </div>
+        <button class="icon-btn danger" aria-label="Delete section" onclick="this.closest('.section-card').style.opacity=0.35">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+        </button>
+        <button class="icon-btn chevron" id="chevBtn" aria-label="Collapse or expand" onclick="toggleFields()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="fields" id="fieldsWrap">
+      <div class="field">
+        <label>Section type <span class="req">*</span></label>
+        <select>
+          <option>Select section type</option>
+          <option>Multiple choice</option>
+          <option>True / False</option>
+          <option>Essay</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Material title <span class="req">*</span></label>
+        <input type="text" placeholder="e.g. Workplace safety basics">
+      </div>
+
+      <div class="field">
+        <label>Quiz duration (hrs:min) <span class="req">*</span></label>
+        <div class="duration-row">
+          <label class="switch">
+            <input type="checkbox" id="durToggle" checked onchange="toggleTime()">
+            <span class="track"></span>
+          </label>
+          <span style="font-size:12px;color:var(--ink-soft)">Custom duration</span>
+        </div>
+        <div class="time-fields" id="timeFields">
+          <input type="text" value="01">
+          <span>:</span>
+          <input type="text" value="00">
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  var options = {
+    elearning: [
+      { key:'course', name:'Course', desc:'A structured lesson flow' },
+      { key:'quiz', name:'Quiz', desc:'A graded set of questions' }
+    ],
+    exam: [
+      { key:'exam', name:'Exam', desc:'A timed, proctored test' },
+      { key:'quiz', name:'Quiz', desc:'A graded set of questions' }
+    ]
+  };
+
+  var level1 = document.getElementById('level1');
+  var level2 = document.getElementById('level2');
+  var stepLabel = document.getElementById('stepLabel');
+  var sectionCard = document.getElementById('sectionCard');
+
+  function renderLevel2(groupKey, selectedKey){
+    level2.innerHTML = '';
+    options[groupKey].forEach(function(opt){
+      var el = document.createElement('div');
+      el.className = 'card-tab' + (opt.key === selectedKey ? ' active' : '');
+      el.innerHTML =
+        '<div class="name">' + opt.name + '<span class="dotcheck"></span></div>' +
+        '<div class="desc">' + opt.desc + '</div>';
+      el.addEventListener('click', function(){
+        renderLevel2(groupKey, opt.key);
+        sectionCard.classList.toggle('hidden', opt.key !== 'quiz');
+      });
+      level2.appendChild(el);
+    });
+  }
+
+  level1.querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      level1.querySelectorAll('button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var key = btn.dataset.key;
+      stepLabel.textContent = 'Choose a type for ' + btn.textContent;
+      renderLevel2(key, 'quiz');
+      sectionCard.classList.remove('hidden');
+    });
+  });
+
+  renderLevel2('elearning', 'quiz');
+
+  function toggleFields(){
+    var wrap = document.getElementById('fieldsWrap');
+    var btn = document.getElementById('chevBtn');
+    wrap.classList.toggle('collapsed');
+    btn.classList.toggle('open');
+  }
+
+  function toggleTime(){
+    var on = document.getElementById('durToggle').checked;
+    document.getElementById('timeFields').classList.toggle('hidden', !on);
+  }
+</script>
+</body>
+</html>
